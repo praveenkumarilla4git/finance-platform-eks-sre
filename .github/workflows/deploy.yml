@@ -39,7 +39,7 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
 
       # Why: We tag with the Git SHA for traceability and 'latest' for the ASG to pull.
-      # This allows us to know EXACTLY which commit is running in production.
+      # This allows us to know EXACTLY which commit is running in production. 
       - name: Build, Tag, and Push Image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
