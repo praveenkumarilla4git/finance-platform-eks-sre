@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRE Finance Portal | Praveen Kumar</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f4f7f9; min-height: 100vh; display: flex; flex-direction: column; }
+        .hero-section { background: #004a99; color: white; padding: 40px 0; border-bottom: 5px solid #00d4ff; }
+        .devops-card { background: #fff; border-left: 5px solid #28a745; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .sre-card { background: #fff; border-left: 5px solid #00d4ff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .table-container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .badge-step { font-size: 0.85em; background: #e9ecef; color: #495057; padding: 5px 12px; border-radius: 20px; }
+        footer { background: #212529; color: #ced4da; padding: 15px 0; margin-top: auto; }
+        .text-info-sre { color: #00d4ff !important; }
+        .pulse { animation: pulse-animation 2s infinite; }
+        @keyframes pulse-animation { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="hero-section text-center">
+    <h1><i class="bi bi-cpu-fill"></i> Global Finance Portal</h1>
+    <p class="lead text-light">Terraform | Ansible | Docker | GitHub Actions</p>
+    <div class="container mt-2">
+        <span class="badge-step">IaC</span> → <span class="badge-step">Config</span> → <span class="badge-step">Container</span>
+    </div>
+</div>
+
+<div class="container mt-4 mb-5">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="devops-card p-4">
+                <h5 class="text-success"><i class="bi bi-rocket-takeoff"></i> Deployment Flow</h5>
+                <ul class="list-unstyled small mt-3">
+                    <li>✅ <b>Terraform:</b> ASG Cluster</li>
+                    <li>✅ <b>Ansible:</b> Auto-Config</li>
+                    <li>✅ <b>ALB:</b> Routing</li>
+                </ul>
+            </div>
+            <div class="sre-card p-4">
+                <h5 class="text-info"><i class="bi bi-shield-pulse"></i> Observability</h5>
+                <a href="/health" target="_blank" class="btn btn-success btn-sm w-100 mb-3">View Health JSON</a>
+                <div id="health-status-ui" class="p-2 text-center rounded border">
+                    <small class="d-block text-uppercase fw-bold text-muted" style="font-size: 0.7rem;">Backend Status</small>
+                    <span id="status-text" class="fw-bold text-primary">Checking...</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="table-container">
+                <p class="float-end text-muted small">Lead SRE: <strong>{{ user_name }}</strong></p>
+                <h3><i class="bi bi-calculator"></i> Savings Projection</h3>
+                <form method="POST" class="row g-3 mt-2">
+                    <div class="col-md-6"><input type="text" name="reason_goal" class="form-control" placeholder="Reason" required></div>
+                    <div class="col-md-4"><input type="number" name="monthly_amount" class="form-control" placeholder="Monthly ₹" required></div>
+                    <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Go</button></div>
+                </form>
+                <hr>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark"><tr><th>Reason</th><th>Annual (₹)</th><th>Annual (USD)</th></tr></thead>
+                        <tbody>
+                            {% for row in history %}
+                            <tr>
+                                <td>{{ row[3] }}</td>
+                                <td>₹{{ "{:,.0f}".format(row[2]) }}</td>
+                                <td class="text-muted small">${{ "{:,.2f}".format(row[2] / 83.5) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="container text-center">
+        <div class="row small">
+            <div class="col-md-4"><span class="text-success pulse">●</span> Status: Operational</div>
+            <div class="col-md-4 border-start">Active Node: <code class="text-info-sre">{{ server_id }}</code></div>
+            <div class="col-md-4 border-start">
+                EST: <span id="est-time"></span> | IST: <span id="ist-time"></span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+    function updateClocks() {
+        const now = new Date();
+        const options = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+        document.getElementById('est-time').innerHTML = now.toLocaleTimeString("en-US", { ...options, timeZone: "America/New_York" });
+        document.getElementById('ist-time').innerHTML = now.toLocaleTimeString("en-US", { ...options, timeZone: "Asia/Kolkata" });
+    }
+    setInterval(updateClocks, 1000);
+
+    async function monitorHealth() {
+        const statusText = document.getElementById('status-text');
+        try {
+            const response = await fetch('/health');
+            statusText.innerHTML = response.ok ? '<span class="text-success">HEALTHY</span>' : '<span class="text-danger">UNHEALTHY</span>';
+        } catch (e) {
+            statusText.innerHTML = '<span class="text-danger">OFFLINE</span>';
+        }
+    }
+    setInterval(monitorHealth, 5000);
+    monitorHealth();
+</script>
+</body>
+</html>
